@@ -316,6 +316,13 @@ img {
 	transition: color 0.2s ease;
 }
 
+.lyric-line {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	text-align: center;
+}
+
 .compact-timer {
 	display: inline-flex;
 	align-items: center;
