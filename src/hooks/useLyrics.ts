@@ -68,10 +68,10 @@ interface MediaLike {
 	position_updated_at?: number;
 }
 
-/** The lyric line playing right now, or null (no lyrics, paused, or before the first line). */
+/** The lyric line playing right now, or a ♪ status symbol when there is no line to show. */
 export function useLyrics(media: MediaLike, enabled: boolean): string | null {
 	const [lines, setLines] = useState<LyricLine[]>([]);
-	// shortcut: temporary diagnostic, shows where lyrics stop (… loading, × request failed, ∅ none found, · before first line); remove once lyrics work
+	// Shown in place of a line: … loading, × request failed, ∅ no synced lyrics, · before the first line
 	const [status, setStatus] = useState("…");
 	const [index, setIndex] = useState(-1);
 	const { title, artist, is_playing, position_ms, duration_ms, position_updated_at } = media;
