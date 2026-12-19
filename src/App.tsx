@@ -3208,7 +3208,7 @@ function App() {
 		isMusicMode && !isOpen && isPlaying && timerSeconds === 0 && !isTimerFinished
 			? currentLyric
 			: null;
-	const lyricWidth = lyricText ? Math.min(lyricTextWidth(lyricText), 360) : 0;
+	const lyricWidth = lyricText ? Math.min(lyricTextWidth(lyricText), 640) : 0;
 
 	// The 24-hour clock is ~16px narrower than the 12-hour one.
 	const clock24hTrim = timeFormat24h ? 16 : 0;
