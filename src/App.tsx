@@ -21,6 +21,7 @@ import {
 	HeadphonesIcon
 } from "./icons";
 import { CompactMediaPlayer } from "./CompactMediaPlayer";
+import { useLyrics, lyricTextWidth } from "./hooks/useLyrics";
 import { useWeather } from "./hooks/useWeather";
 import { useSettingsSync } from "./hooks/useSettingsSync";
 import { t, tCount, resolveLanguage, setLocale, useTranslation, getLocale } from "./i18n";
@@ -2691,6 +2692,8 @@ function App() {
 		};
 	}, []);
 
+	const currentLyric = useLyrics(mediaInfo, settingsMusicModeEnabled && mediaInfo.has_media);
+
 	// Native Windows Media Controls - Listen for updates from background worker
 	useEffect(() => {
 		const unlisten = listen<MediaInfo>("media-update", (event) => {
@@ -3200,6 +3203,12 @@ function App() {
 		mediaInfo.has_media &&
 		(!musicActivityVisible || !settingsMusicCompactNotch);
 	const showCompactMusicIcons = isMusicMode || showMusicOnStatusHover;
+	// While a song plays, the collapsed pill shows its current lyric line in place of the clock.
+	const lyricText =
+		isMusicMode && !isOpen && isPlaying && timerSeconds === 0 && !isTimerFinished
+			? currentLyric
+			: null;
+	const lyricWidth = lyricText ? Math.min(lyricTextWidth(lyricText), 360) : 0;
 
 	// The 24-hour clock is ~16px narrower than the 12-hour one.
 	const clock24hTrim = timeFormat24h ? 16 : 0;
@@ -3234,6 +3243,7 @@ function App() {
 		if (isMusicMode) {
 			if (settingsVisualizerEnabled && isPlaying) w += 30;
 			if (settingsAlbumArtEnabled) w += 30;
+			if (lyricText) w += Math.max(0, lyricWidth + 16 - 60); // 60 = the clock slot it replaces
 		}
 
 		return w;
@@ -3846,7 +3856,7 @@ function App() {
 																		</motion.button>
 																	)}
 																</AnimatePresence>
-																<div className="time-flip-container" onClick={toggleCalendarMode}>
+																<div className="time-flip-container" style={lyricText ? { minWidth: lyricWidth } : undefined} onClick={toggleCalendarMode}>
 																	<AnimatePresence initial={false}>
 																		{timerSeconds > 0 || isTimerFinished ? (
 																			<motion.span
@@ -3865,6 +3875,18 @@ function App() {
 																					/>
 																				)}
 																				{formatTimerTime(timerSeconds)}
+																			</motion.span>
+																		) : lyricText ? (
+																			<motion.span
+																				key={`lyric-${lyricText}`}
+																				className="time lyric-line"
+																				style={{ width: lyricWidth }}
+																				initial={{ rotateX: -90, opacity: 0 }}
+																				animate={{ rotateX: 0, opacity: 1 }}
+																				exit={{ rotateX: 90, opacity: 0 }}
+																				transition={{ type: "spring", stiffness: 600, damping: 30 }}
+																			>
+																				{lyricText}
 																			</motion.span>
 																		) : (
 																			<motion.span
